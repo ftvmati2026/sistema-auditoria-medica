@@ -1,11 +1,11 @@
-// Función serverless (Vercel) que conecta el chat del sistema con la IA de Groq.
-// La llave GROQ_API_KEY vive solo en las variables de entorno de Vercel, nunca en el navegador.
+// Función serverless (Vercel) que conecta el chat del sistema con la IA de Google Gemini (plan gratis).
+// La llave GEMINI_API_KEY vive solo en las variables de entorno de Vercel, nunca en el navegador.
 
 const ORIGENES_PERMITIDOS = [
   'https://ftvmati2026.github.io',
 ];
 
-const MODELO = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile';
+const MODELO = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
 const INSTRUCCIONES = `Sos el asistente de Auditoría Médica de la Red de Servicios Avera (sedes: San Juan y Salta = Avera; Mendoza = Protección Emerald).
 El equipo llama a cada afiliado, le hace la declaración de salud y registra el resultado: ACEPTADA, CUOTA (aceptada con cuota diferencial, con su motivo en observaciones) o RECHAZADA (con su motivo), además de DEVUELTA o PENDIENTE.
@@ -33,7 +33,7 @@ module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
   if (!permitido) return res.status(403).json({ error: 'Origen no permitido' });
-  if (!process.env.GROQ_API_KEY) return res.status(500).json({ error: 'Falta configurar GROQ_API_KEY' });
+  if (!process.env.GEMINI_API_KEY) return res.status(500).json({ error: 'Falta configurar GEMINI_API_KEY' });
 
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
@@ -45,26 +45,21 @@ module.exports = async function handler(req, res) {
   const contexto = JSON.stringify({ resumen, registros }).slice(0, 24000);
 
   try {
-    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODELO}:generateContent`;
+    const r = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
       body: JSON.stringify({
-        model: MODELO,
-        temperature: 0.3,
-        max_tokens: 600,
-        messages: [
-          { role: 'system', content: INSTRUCCIONES },
-          { role: 'user', content: `Registros del sistema (JSON):\n${contexto}\n\nPregunta de la jefa: ${pregunta}` },
-        ],
+        systemInstruction: { parts: [{ text: INSTRUCCIONES }] },
+        contents: [{ role: 'user', parts: [{ text: `Registros del sistema (JSON):\n${contexto}\n\nPregunta de la jefa: ${pregunta}` }] }],
+        generationConfig: { temperature: 0.3, maxOutputTokens: 800, thinkingConfig: { thinkingBudget: 0 } },
       }),
     });
     const data = await r.json();
     if (!r.ok) return res.status(502).json({ error: (data && data.error && data.error.message) || 'Error de la IA' });
-    const respuesta = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-    return res.status(200).json({ respuesta: (respuesta || '').trim() });
+    const partes = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+    const respuesta = partes.map(p => p.text || '').join('');
+    return res.status(200).json({ respuesta: respuesta.trim() });
   } catch (e) {
     return res.status(502).json({ error: 'No se pudo conectar con la IA' });
   }

@@ -2307,14 +2307,14 @@ function ejecutarConsultaIA(promptRaw) {
         loading.style.display = 'none';
         activeResponse.style.display = 'flex';
 
-        // Respuesta redactada por la IA (Groq), arriba de la ficha
+        // Respuesta redactada por la IA (Gemini), arriba de la ficha
         pedirRespuestaIA(prompt, resultado.evidencias || [], dataPool, textEl);
 
     }, 320);
 }
 
 // ============================================================
-// CHAT INTELIGENTE: respuesta redactada por IA (Groq vía Vercel)
+// CHAT INTELIGENTE: respuesta redactada por IA (Gemini vía Vercel)
 // ============================================================
 // URL de la función serverless. Si está vacía, el chat sigue funcionando como antes.
 const CHAT_IA_URL = 'https://sistema-auditoria-medica.vercel.app/api/chat';
