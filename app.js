@@ -2314,10 +2314,10 @@ function ejecutarConsultaIA(promptRaw) {
 }
 
 // ============================================================
-// CHAT INTELIGENTE: respuesta redactada por IA (Gemini vía Vercel)
+// CHAT INTELIGENTE: respuesta redactada por IA (Gemini vía Google Apps Script)
 // ============================================================
-// URL de la función serverless. Si está vacía, el chat sigue funcionando como antes.
-const CHAT_IA_URL = 'https://sistema-auditoria-medica.vercel.app/api/chat';
+// URL de la Aplicación web de Apps Script (apps-script/ChatIA.gs). Si está vacía, el chat sigue funcionando como antes.
+const CHAT_IA_URL = '';
 
 function escaparHTML(t) {
     return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2357,7 +2357,8 @@ function pedirRespuestaIA(pregunta, evidencias, pool, contenedor) {
 
     fetch(CHAT_IA_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // text/plain evita el bloqueo CORS de Apps Script
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ pregunta, registros, resumen: resumirBase(pool) })
     })
         .then(r => r.json().then(j => ({ ok: r.ok, j })))
