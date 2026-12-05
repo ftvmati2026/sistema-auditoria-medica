@@ -2307,7 +2307,65 @@ function ejecutarConsultaIA(promptRaw) {
         loading.style.display = 'none';
         activeResponse.style.display = 'flex';
 
+        // Respuesta redactada por la IA (Groq), arriba de la ficha
+        pedirRespuestaIA(prompt, resultado.evidencias || [], dataPool, textEl);
+
     }, 320);
+}
+
+// ============================================================
+// CHAT INTELIGENTE: respuesta redactada por IA (Groq vía Vercel)
+// ============================================================
+// URL de la función serverless. Si está vacía, el chat sigue funcionando como antes.
+const CHAT_IA_URL = 'https://sistema-auditoria-medica.vercel.app/api/chat';
+
+function escaparHTML(t) {
+    return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function resumirBase(pool) {
+    const resumen = { total: pool.length, porSede: {}, porCategoria: {} };
+    pool.forEach(d => {
+        const sede = d.sedeNombre || 'Sin sede';
+        const cat = d.categoria || 'SIN CATEGORÍA';
+        resumen.porSede[sede] = (resumen.porSede[sede] || 0) + 1;
+        resumen.porCategoria[cat] = (resumen.porCategoria[cat] || 0) + 1;
+    });
+    return resumen;
+}
+
+function pedirRespuestaIA(pregunta, evidencias, pool, contenedor) {
+    if (!CHAT_IA_URL || !contenedor) return;
+
+    const caja = document.createElement('div');
+    caja.className = 'ai-chat-respuesta';
+    caja.innerHTML = '<div class="ai-chat-etiqueta"><span class="material-symbols-outlined">smart_toy</span> Asistente IA</div><div class="ai-chat-texto">Pensando la respuesta…</div>';
+    contenedor.prepend(caja);
+    const textoEl = caja.querySelector('.ai-chat-texto');
+
+    const registros = evidencias.slice(0, 40).map(d => ({
+        afiliado: d.cliente || d.nombre || d.nombreArchivo || '',
+        sede: d.sedeNombre || d.sede || '',
+        mes: d.mes || d.carpeta || '',
+        fecha: d.fechaAudit || d.fecha || '',
+        categoria: d.categoria || d.estado || '',
+        observacion: d.observacion || d.observaciones || '',
+        dictamen: d.estado_auditor || '',
+        asesor: d.asesor || '',
+        auditor: d.auditor || ''
+    }));
+
+    fetch(CHAT_IA_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pregunta, registros, resumen: resumirBase(pool) })
+    })
+        .then(r => r.json().then(j => ({ ok: r.ok, j })))
+        .then(({ ok, j }) => {
+            if (!ok || !j.respuesta) throw new Error(j.error || 'sin respuesta');
+            textoEl.innerHTML = escaparHTML(j.respuesta).replace(/\n/g, '<br>');
+        })
+        .catch(() => { caja.remove(); });
 }
 
 function renderizarGraficoIA(chartData) {

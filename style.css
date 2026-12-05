@@ -799,4 +799,19 @@ body.light-theme .flap-sep {
     text-transform: uppercase;
     font-weight: 700;
     letter-spacing: 0.5px;
-}
+}
+/* Chat inteligente: respuesta redactada por IA */
+.ai-chat-respuesta {
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.12), rgba(56, 189, 248, 0.08));
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+}
+.ai-chat-etiqueta {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+    color: #a78bfa; margin-bottom: 6px;
+}
+.ai-chat-etiqueta .material-symbols-outlined { font-size: 18px; }
+.ai-chat-texto { font-size: 1rem; line-height: 1.65; color: #f8fafc; }
