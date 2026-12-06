@@ -2324,12 +2324,35 @@ function escaparHTML(t) {
 }
 
 function resumirBase(pool) {
-    const resumen = { total: pool.length, porSede: {}, porCategoria: {} };
+    const hoy = new Date();
+    const resumen = {
+        fechaHoy: hoy.toLocaleDateString('es-AR'),
+        total: pool.length,
+        porSede: {},
+        porCategoria: {},
+        porSedeYCategoria: {},
+        porSedeMesYCategoria: {},
+        hoyPorSedeYCategoria: {}
+    };
+    const dd = String(hoy.getDate()).padStart(2, '0');
+    const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+    const hoyTxt = dd + '/' + mm;
     pool.forEach(d => {
         const sede = d.sedeNombre || 'Sin sede';
-        const cat = d.categoria || 'SIN CATEGORÍA';
+        const cat = (d.categoria || 'SIN CATEGORÍA').toUpperCase();
+        const mes = (d.mes || 'SIN MES').toUpperCase();
         resumen.porSede[sede] = (resumen.porSede[sede] || 0) + 1;
         resumen.porCategoria[cat] = (resumen.porCategoria[cat] || 0) + 1;
+        const ps = resumen.porSedeYCategoria[sede] = resumen.porSedeYCategoria[sede] || {};
+        ps[cat] = (ps[cat] || 0) + 1;
+        const pm = resumen.porSedeMesYCategoria[sede] = resumen.porSedeMesYCategoria[sede] || {};
+        const pmc = pm[mes] = pm[mes] || {};
+        pmc[cat] = (pmc[cat] || 0) + 1;
+        const f = String(d.fechaAudit || d.fecha || '');
+        if (f.startsWith(hoyTxt)) {
+            const ph = resumen.hoyPorSedeYCategoria[sede] = resumen.hoyPorSedeYCategoria[sede] || {};
+            ph[cat] = (ph[cat] || 0) + 1;
+        }
     });
     return resumen;
 }
@@ -2366,7 +2389,7 @@ function pedirRespuestaIA(pregunta, evidencias, pool, contenedor) {
             if (!ok || !j.respuesta) throw new Error(j.error || 'sin respuesta');
             textoEl.innerHTML = escaparHTML(j.respuesta).replace(/\n/g, '<br>');
         })
-        .catch(() => { caja.remove(); });
+        .catch(() => { textoEl.innerHTML = 'No pude responder ahora. Probá de nuevo en unos segundos.'; });
 }
 
 function renderizarGraficoIA(chartData) {
