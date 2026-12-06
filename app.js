@@ -2317,7 +2317,7 @@ function ejecutarConsultaIA(promptRaw) {
 // CHAT INTELIGENTE: respuesta redactada por IA (Gemini vía Google Apps Script)
 // ============================================================
 // URL de la Aplicación web de Apps Script (apps-script/ChatIA.gs). Si está vacía, el chat sigue funcionando como antes.
-const CHAT_IA_URL = '';
+const CHAT_IA_URL = 'https://script.google.com/macros/s/AKfycbx7sheD-PT44Nmf51b0PEymyCy_7bweXUMXKkJ_2MnhLmy0-4skIg-HpbTtHnkOnXnLSQ/exec';
 
 function escaparHTML(t) {
     return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
