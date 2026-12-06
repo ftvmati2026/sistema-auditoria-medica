@@ -2507,3 +2507,73 @@ window.abrirModalAI = abrirModalAI;
 window.ejecutarConsultaIA = ejecutarConsultaIA;
 
 
+
+
+// ============================================================
+// DICTADO POR VOZ: tocás el micrófono, hablás y se envía la pregunta sola (gratis, del navegador)
+// ============================================================
+(function iniciarDictadoIA() {
+    function preparar() {
+        const btn = document.getElementById('btn-ai-mic');
+        const input = document.getElementById('ai-query-input');
+        if (!btn || !input) return;
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+            btn.addEventListener('click', () => alert('Tu navegador no permite dictar por voz. Probá desde Google Chrome.'));
+            return;
+        }
+        const icono = btn.querySelector('.material-symbols-outlined');
+        let rec = null;
+        let escuchando = false;
+        let textoFinal = '';
+
+        function cortar(estilo) {
+            escuchando = false;
+            btn.style.background = 'rgba(168, 85, 247, 0.2)';
+            btn.style.color = '#c084fc';
+            if (icono) icono.textContent = 'mic';
+            input.placeholder = estilo || input.dataset.placeholderOriginal || input.placeholder;
+        }
+
+        btn.addEventListener('click', () => {
+            if (escuchando && rec) { rec.stop(); return; }
+            rec = new SR();
+            rec.lang = 'es-AR';
+            rec.interimResults = true;
+            rec.continuous = false;
+            textoFinal = '';
+            input.dataset.placeholderOriginal = input.dataset.placeholderOriginal || input.placeholder;
+
+            rec.onstart = () => {
+                escuchando = true;
+                btn.style.background = '#ef4444';
+                btn.style.color = '#fff';
+                if (icono) icono.textContent = 'graphic_eq';
+                input.value = '';
+                input.placeholder = 'Te escucho… hablá y cuando termines se envía solo';
+            };
+            rec.onresult = (ev) => {
+                let parcial = '';
+                for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                    const t = ev.results[i][0].transcript;
+                    if (ev.results[i].isFinal) textoFinal += t; else parcial += t;
+                }
+                input.value = (textoFinal + ' ' + parcial).trim();
+            };
+            rec.onerror = (ev) => {
+                const msj = ev.error === 'not-allowed' || ev.error === 'service-not-allowed'
+                    ? 'Necesito permiso para usar el micrófono (tocá el candado de la barra de direcciones).'
+                    : ev.error === 'no-speech' ? 'No te escuché, tocá el micrófono y probá de nuevo.' : '';
+                if (msj) alert(msj);
+            };
+            rec.onend = () => {
+                cortar();
+                const pregunta = input.value.trim();
+                if (pregunta) ejecutarConsultaIA(pregunta);
+            };
+            try { rec.start(); } catch (e) { cortar(); }
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preparar);
+    else preparar();
+})();

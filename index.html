@@ -7,7 +7,7 @@
   <title>Sistema de Gestión Gravity</title>
 
   <!-- Estilos -->
-  <link rel="stylesheet" href="style.css?v=2.9">
+  <link rel="stylesheet" href="style.css?v=3.0">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -308,6 +308,10 @@
             placeholder="Preguntá lo que necesites (ej: '¿Cuántos casos de hipertensión hubo este año?' o '¿Por qué fue rechazado Juan Pérez?')"
             style="width: 100%; padding: 14px 16px 14px 50px; border-radius: 12px; border: 1px solid rgba(192, 132, 252, 0.4); background: rgba(15, 23, 42, 0.8); color: var(--text-main); font-size: 0.95rem; outline: none; font-family: inherit; box-shadow: 0 4px 15px rgba(0,0,0,0.2);" />
         </div>
+        <button id="btn-ai-mic" type="button" title="Hablar: tocá y decí tu pregunta"
+          style="background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(192, 132, 252, 0.6); padding: 12px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+          <span class="material-symbols-outlined" style="font-size: 24px;">mic</span>
+        </button>
         <button id="btn-ai-submit"
           style="background: linear-gradient(135deg, #8b5cf6, #38bdf8); color: #fff; border: none; padding: 14px 24px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.35); transition: transform 0.15s ease;">
           <span class="material-symbols-outlined" style="font-size: 20px;">send</span>
@@ -576,7 +580,7 @@
     <h3 style="margin-top: 15px;">Sincronizando con Google Sheets...</h3>
   </div>
 
-  <script src="app.js?v=2.9"></script>
+  <script src="app.js?v=3.0"></script>
 </body>
 
 </html>
