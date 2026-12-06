@@ -815,3 +815,29 @@ body.light-theme .flap-sep {
 }
 .ai-chat-etiqueta .material-symbols-outlined { font-size: 18px; }
 .ai-chat-texto { font-size: 1rem; line-height: 1.65; color: #f8fafc; }
+
+
+/* Chat IA: respuesta grande y legible, modal a pantalla completa */
+.ai-chat-texto p { margin: 0 0 10px; }
+.ai-chat-texto p:last-child { margin-bottom: 0; }
+.ai-chat-lista { margin: 4px 0 12px; padding-left: 20px; }
+.ai-chat-lista li { margin-bottom: 8px; }
+.ai-chat-respuesta { padding: 18px 20px; }
+.ai-chat-texto { font-size: 1.08rem; }
+#ai-modal-box { max-height: 96vh !important; overflow-y: auto; }
+#ai-results-container { flex: 1 0 auto !important; min-height: 60vh; overflow: visible !important; }
+@media (max-width: 768px) {
+    #ai-modal-box {
+        width: 100% !important; max-width: 100% !important;
+        height: 100vh; height: 100dvh; max-height: 100dvh !important;
+        border-radius: 0 !important; padding: 1rem !important; gap: 0.8rem !important;
+        overflow-x: hidden;
+    }
+    #ai-modal-box h2 { font-size: 1.15rem !important; }
+    #ai-input-row { flex-wrap: wrap; }
+    #ai-input-row > div:first-child { flex: 1 1 100% !important; }
+    #ai-input-row #btn-ai-mic { flex: 0 0 auto; }
+    #ai-input-row #btn-ai-submit { flex: 1 1 auto; justify-content: center; }
+    #ai-results-container { min-height: 65vh; }
+    .ai-chat-texto { font-size: 1.05rem; line-height: 1.7; }
+}

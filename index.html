@@ -7,7 +7,7 @@
   <title>Sistema de Gestión Gravity</title>
 
   <!-- Estilos -->
-  <link rel="stylesheet" href="style.css?v=3.0">
+  <link rel="stylesheet" href="style.css?v=3.1">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -246,7 +246,7 @@
   <!-- Modal Consultas Inteligentes (IA Hub) -->
   <div id="ai-modal"
     style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(11, 17, 32, 0.85); backdrop-filter: blur(8px); z-index: 210; justify-content: center; align-items: center;">
-    <div
+    <div id="ai-modal-box"
       style="background: var(--panel-bg); color: var(--text-main); width: 95%; max-width: 1200px; border-radius: 16px; border: 1px solid rgba(192, 132, 252, 0.4); display: flex; flex-direction: column; max-height: 90vh; padding: 2rem; gap: 1.2rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 30px rgba(168, 85, 247, 0.15);">
 
       <!-- Header IA -->
@@ -300,8 +300,8 @@
       </div>
 
       <!-- Buscador en Lenguaje Natural -->
-      <div style="display: flex; gap: 10px; align-items: center;">
-        <div style="position: relative; flex: 1;">
+      <div id="ai-input-row" style="display: flex; gap: 10px; align-items: center;">
+        <div style="position: relative; flex: 1; min-width: 0;">
           <span class="material-symbols-outlined"
             style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #c084fc; font-size: 22px; pointer-events:none;">auto_awesome</span>
           <input type="text" id="ai-query-input"
@@ -580,7 +580,7 @@
     <h3 style="margin-top: 15px;">Sincronizando con Google Sheets...</h3>
   </div>
 
-  <script src="app.js?v=3.0"></script>
+  <script src="app.js?v=3.1"></script>
 </body>
 
 </html>

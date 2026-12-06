@@ -2447,7 +2447,7 @@ function pedirRespuestaIA(pregunta, evidencias, pool, contenedor, ui) {
         .then(r => r.json().then(j => ({ ok: r.ok, j })))
         .then(({ ok, j }) => {
             if (!ok || !j.respuesta) throw new Error(j.error || 'sin respuesta');
-            textoEl.innerHTML = escaparHTML(j.respuesta).replace(/\n/g, '<br>');
+            textoEl.innerHTML = formatearRespuestaIA(j.respuesta);
             historialIA.push({ pregunta, respuesta: j.respuesta.slice(0, 600) });
             if (historialIA.length > 10) historialIA.shift();
         })
@@ -2577,3 +2577,23 @@ window.ejecutarConsultaIA = ejecutarConsultaIA;
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preparar);
     else preparar();
 })();
+
+
+// Convierte la respuesta de la IA (negritas y viñetas) en HTML prolijo
+function formatearRespuestaIA(texto) {
+    const lineas = escaparHTML(String(texto || '')).split('\n');
+    let html = '', enLista = false;
+    lineas.forEach(l => {
+        let t = l.trim().replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        const vi = t.match(/^[\*\-•]\s+(.*)$/) || t.match(/^\d+[\.\)]\s+(.*)$/);
+        if (vi) {
+            if (!enLista) { html += '<ul class="ai-chat-lista">'; enLista = true; }
+            html += '<li>' + vi[1] + '</li>';
+        } else {
+            if (enLista) { html += '</ul>'; enLista = false; }
+            if (t) html += '<p>' + t + '</p>';
+        }
+    });
+    if (enLista) html += '</ul>';
+    return html;
+}
