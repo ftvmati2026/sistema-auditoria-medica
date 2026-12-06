@@ -7,7 +7,7 @@
   <title>Sistema de Gestión Gravity</title>
 
   <!-- Estilos -->
-  <link rel="stylesheet" href="style.css?v=3.2">
+  <link rel="stylesheet" href="style.css?v=3.3">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -214,33 +214,23 @@
 
   </div>
 
-  <!-- Footer / Créditos -->
-  <footer
-    style="margin-top: 40px; padding: 20px; border-top: 1px solid var(--border-color); text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">
-    <div style="display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center;">
-      <p style="margin: 0;">Diseñado y Desarrollado en su totalidad por <strong
-          style="color: #38bdf8; font-weight: 600;">Matías Gómez</strong></p>
-
-      <div style="display: flex; gap: 15px; align-items: center; justify-content: center; margin: 5px 0;">
-        <!-- WhatsApp -->
-        <div style="display: flex; align-items: center; gap: 5px;">
-          <svg style="width: 18px; height: 18px; fill: #10b981;" xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 448 512">
-            <path
-              d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" />
-          </svg>
-          <span>+54 9 2612404479</span>
-        </div>
-        <!-- Email -->
-        <div style="display: flex; align-items: center; gap: 5px;">
-          <span class="material-symbols-outlined" style="font-size: 18px; color: #f43f5e;">mail</span>
-          <a href="mailto:ftvmati2022@gmail.com"
-            style="color: inherit; text-decoration: none;">ftvmati2022@gmail.com</a>
-        </div>
-      </div>
-
-      <p style="margin: 0; font-size: 0.8rem; opacity: 0.7;">&copy; 2026 GRAVITY CRM. Todos los derechos reservados.</p>
+  <!-- Footer: sello del ecosistema MatIAS -->
+  <footer class="pie-matias">
+    <div class="ecosistema">
+      <span class="eco-firma"><span class="material-symbols-outlined">medical_services</span> Sistema de Auditoría Médica</span>
+      <span class="eco-texto">Es un sistema del ecosistema</span>
+      <img src="img/logo-matias-ia.png" alt="MatIAS Soluciones Inteligentes" class="eco-logo">
     </div>
+    <div class="contact-info">
+      <a href="https://wa.me/5492615592708" target="_blank" rel="noopener" class="contact-item">
+        <svg viewBox="0 0 448 512" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+        +54 9 261 559-2708
+      </a>
+      <a href="mailto:matias.ia.contacto@gmail.com" class="contact-item">
+        <span class="material-symbols-outlined">mail</span> matias.ia.contacto@gmail.com
+      </a>
+    </div>
+    <p class="pie-copy">&copy; 2026 GRAVITY CRM. Todos los derechos reservados.</p>
   </footer>
 
   <!-- Modal Consultas Inteligentes (IA Hub) -->
@@ -580,7 +570,7 @@
     <h3 style="margin-top: 15px;">Sincronizando con Google Sheets...</h3>
   </div>
 
-  <script src="app.js?v=3.2"></script>
+  <script src="app.js?v=3.3"></script>
 </body>
 
 </html>
