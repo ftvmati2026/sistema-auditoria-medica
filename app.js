@@ -2308,7 +2308,7 @@ function ejecutarConsultaIA(promptRaw) {
         activeResponse.style.display = 'flex';
 
         // Respuesta redactada por la IA (Gemini), arriba de la ficha
-        pedirRespuestaIA(prompt, resultado.evidencias || [], dataPool, textEl);
+        pedirRespuestaIA(prompt, resultado.evidencias || [], dataPool, textEl, { titleEl, metricsEl, chartWrapper, tableWrapper });
 
     }, 320);
 }
@@ -2357,39 +2357,101 @@ function resumirBase(pool) {
     return resumen;
 }
 
-function pedirRespuestaIA(pregunta, evidencias, pool, contenedor) {
+// Memoria corta de la charla (para que se pueda repreguntar: "¿y en Salta?")
+const historialIA = [];
+
+function normalizarTxt(t) {
+    return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+// Busca en toda la base los registros que tengan que ver con la pregunta (sede, mes, estado, palabras)
+function buscarRegistrosRelevantes(pregunta, pool) {
+    const q = normalizarTxt(pregunta);
+    const sedes = [];
+    if (/san juan/.test(q)) sedes.push('san juan');
+    if (/salta/.test(q)) sedes.push('salta');
+    if (/mendoza|emerald|proteccion/.test(q)) sedes.push('emerald');
+    const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    let mesesQ = meses.filter(m => q.includes(m));
+    if (/este mes|mes actual|en el mes|hasta hoy|hasta el dia de hoy|a esta hora|hoy/.test(q) && !mesesQ.length) mesesQ = [meses[new Date().getMonth()]];
+    const cats = [];
+    if (/rechaz/.test(q)) cats.push('rechaz');
+    if (/acept/.test(q)) cats.push('acept');
+    if (/cuota/.test(q)) cats.push('cuota');
+    if (/devuelt/.test(q)) cats.push('devuel');
+    if (/pendient/.test(q)) cats.push('pendien');
+    const vacias = new Set(['que','por','para','con','los','las','del','una','uno','hay','cuantas','cuantos','como','esta','este','son','fue','mes','dia','hoy','ficha','fichas','sede','sedes','hasta','donde','cual','cuales','sobre','todo','todas','todos','tiene','tienen','esta','hora','decime','dame','quiero','saber']);
+    const palabras = q.replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter(w => w.length > 3 && !vacias.has(w) && !meses.includes(w) && !/rechaz|acept|cuota|devuel|pendien|juan|salta|mendoza|emerald/.test(w));
+    return pool.filter(d => {
+        const sede = normalizarTxt(d.sedeNombre);
+        const mes = normalizarTxt(d.mes || d.carpeta);
+        const cat = normalizarTxt(d.categoria || d.estado);
+        if (sedes.length && !sedes.some(x => sede.includes(x))) return false;
+        if (mesesQ.length && !mesesQ.some(x => mes.includes(x))) return false;
+        if (cats.length && !cats.some(x => cat.includes(x))) return false;
+        if (palabras.length && !sedes.length && !mesesQ.length && !cats.length) {
+            const texto = normalizarTxt([d.cliente, d.nombre, d.observacion, d.asesor, d.auditor, d.estado_auditor].join(' '));
+            return palabras.some(w => texto.includes(w));
+        }
+        return true;
+    });
+}
+
+function pedirRespuestaIA(pregunta, evidencias, pool, contenedor, ui) {
     if (!CHAT_IA_URL || !contenedor) return;
 
-    const caja = document.createElement('div');
-    caja.className = 'ai-chat-respuesta';
-    caja.innerHTML = '<div class="ai-chat-etiqueta"><span class="material-symbols-outlined">smart_toy</span> Asistente IA</div><div class="ai-chat-texto">Pensando la respuesta…</div>';
-    contenedor.prepend(caja);
-    const textoEl = caja.querySelector('.ai-chat-texto');
+    // Guardamos el resultado "cuadrado" para mostrarlo solo si la IA falla
+    const htmlOriginal = contenedor.innerHTML;
+    contenedor.innerHTML = '<div class="ai-chat-respuesta"><div class="ai-chat-etiqueta"><span class="material-symbols-outlined">smart_toy</span> Asistente IA</div><div class="ai-chat-texto">Pensando la respuesta…</div></div>';
+    const textoEl = contenedor.querySelector('.ai-chat-texto');
+    if (ui && ui.titleEl) ui.titleEl.innerText = pregunta;
 
-    const registros = evidencias.slice(0, 40).map(d => ({
+    // Unimos lo que encontró el buscador con lo que encuentra la búsqueda amplia
+    const relevantes = buscarRegistrosRelevantes(pregunta, pool);
+    const vistos = new Set();
+    const candidatos = [...evidencias, ...relevantes].filter(d => {
+        const k = [d.cliente, d.sedeNombre, d.mes, d.fecha, d.categoria].join('|');
+        if (vistos.has(k)) return false;
+        vistos.add(k);
+        return true;
+    });
+    // Si la búsqueda no dio nada, no mostramos la tabla vacía ni el "no se encontró"
+    if (ui && !evidencias.length) {
+        if (ui.tableWrapper) ui.tableWrapper.style.display = 'none';
+        if (ui.metricsEl) ui.metricsEl.innerHTML = '';
+    }
+
+    const registros = candidatos.slice(0, 60).map(d => ({
         afiliado: d.cliente || d.nombre || d.nombreArchivo || '',
         sede: d.sedeNombre || d.sede || '',
         mes: d.mes || d.carpeta || '',
         fecha: d.fechaAudit || d.fecha || '',
         categoria: d.categoria || d.estado || '',
-        observacion: d.observacion || d.observaciones || '',
+        observacion: String(d.observacion || d.observaciones || '').slice(0, 220),
         dictamen: d.estado_auditor || '',
-        asesor: d.asesor || '',
-        auditor: d.auditor || ''
+        asesor: d.asesor || ''
     }));
+
+    const resumen = resumirBase(pool);
+    resumen.registrosQueCoincidenConLaPregunta = relevantes.length;
+    resumen.registrosEnviados = registros.length;
+    resumen.nota = 'Los conteos por sede, mes y categoría del resumen son exactos sobre TODA la base. La lista de registros es una muestra de hasta 60. Interpretá la pregunta con sentido común aunque esté mal escrita o sea informal; nunca respondas solo "no se encontró la ficha".';
+    resumen.conversacionPrevia = historialIA.slice(-6);
 
     fetch(CHAT_IA_URL, {
         method: 'POST',
         // text/plain evita el bloqueo CORS de Apps Script
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ pregunta, registros, resumen: resumirBase(pool) })
+        body: JSON.stringify({ pregunta, registros, resumen })
     })
         .then(r => r.json().then(j => ({ ok: r.ok, j })))
         .then(({ ok, j }) => {
             if (!ok || !j.respuesta) throw new Error(j.error || 'sin respuesta');
             textoEl.innerHTML = escaparHTML(j.respuesta).replace(/\n/g, '<br>');
+            historialIA.push({ pregunta, respuesta: j.respuesta.slice(0, 600) });
+            if (historialIA.length > 10) historialIA.shift();
         })
-        .catch(() => { textoEl.innerHTML = 'No pude responder ahora. Probá de nuevo en unos segundos.'; });
+        .catch(() => { contenedor.innerHTML = htmlOriginal; });
 }
 
 function renderizarGraficoIA(chartData) {
