@@ -2597,3 +2597,34 @@ function formatearRespuestaIA(texto) {
     if (enLista) html += '</ul>';
     return html;
 }
+
+
+// ============================================================
+// RESPONSIVE: en celular las tablas se ven como tarjetas.
+// Copia el título de cada columna a cada celda (data-label) y lo mantiene al día.
+// ============================================================
+(function iniciarTablasResponsive() {
+    const IDS = ['tabla-principal', 'teresa-table', 'ai-evidence-table'];
+    function etiquetar(tabla) {
+        const ths = Array.from(tabla.querySelectorAll('thead th')).map(th => th.textContent.replace(/[↕⇅]/g, '').trim());
+        tabla.querySelectorAll('tbody tr').forEach(tr => {
+            Array.from(tr.children).forEach((td, i) => {
+                if (td.hasAttribute('colspan')) { td.removeAttribute('data-label'); td.classList.add('celda-vacia'); return; }
+                if (ths[i]) td.setAttribute('data-label', ths[i]);
+            });
+        });
+    }
+    function preparar() {
+        const teresaBody = document.getElementById('teresa-body');
+        if (teresaBody && teresaBody.closest('table') && !teresaBody.closest('table').id) teresaBody.closest('table').id = 'teresa-table';
+        IDS.forEach(id => {
+            const t = document.getElementById(id);
+            if (!t) return;
+            t.classList.add('tabla-cards');
+            etiquetar(t);
+            new MutationObserver(() => etiquetar(t)).observe(t, { childList: true, subtree: true });
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preparar);
+    else preparar();
+})();

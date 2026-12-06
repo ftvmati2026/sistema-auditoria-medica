@@ -841,3 +841,110 @@ body.light-theme .flap-sep {
     #ai-results-container { min-height: 65vh; }
     .ai-chat-texto { font-size: 1.05rem; line-height: 1.7; }
 }
+
+
+/* ============================================================
+   RESPONSIVE: celulares y tablets
+   ============================================================ */
+html, body { max-width: 100%; overflow-x: hidden; }
+img, canvas { max-width: 100%; }
+
+@media (max-width: 1024px) {
+    nav { padding: 16px 1.2rem !important; gap: 14px !important; }
+    .nav-controls { justify-content: center !important; gap: 14px !important; }
+    .nav-actions { justify-content: center; }
+    .container { padding: 1.4rem; gap: 1.4rem; }
+    .metrics-grid { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+}
+
+@media (max-width: 640px) {
+    /* Encabezado */
+    .nav-brand { gap: 10px !important; padding-bottom: 12px !important; }
+    .nav-brand img { height: 36px !important; }
+    .nav-brand h1 { font-size: 1rem !important; line-height: 1.25; text-align: center; }
+    .nav-brand h1 + div { font-size: 0.72rem !important; letter-spacing: 3px !important; }
+    nav { padding: 12px 0.9rem !important; gap: 12px !important; }
+    .nav-controls { gap: 10px !important; }
+
+    /* Fecha y hora más compactas */
+    .datetime-widget-container { gap: 12px; justify-content: center; width: 100%; }
+    .wooden-calendar { transform: scale(0.8); transform-origin: center; }
+    .flap { width: 20px; height: 30px; font-size: 1.15rem; }
+    .flap-sep { font-size: 1.1rem; }
+
+    /* Pestañas de sede y meses: una fila deslizable */
+    .tabs { width: 100%; }
+    #campaign-tabs { display: flex; overflow-x: auto; flex-wrap: nowrap; gap: 6px; }
+    #campaign-tabs .camp-btn { flex: 1 0 auto; padding: 8px 10px; font-size: 0.85rem; white-space: nowrap; }
+    #month-tabs { display: flex; flex-wrap: nowrap; gap: 6px; -webkit-overflow-scrolling: touch; }
+
+    /* Botones de acción en grilla de 2 */
+    .nav-actions { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 100%; gap: 8px !important; }
+    .nav-actions .action-btn { min-width: 0; white-space: normal; justify-content: center; font-size: 0.82rem; padding: 10px 8px; text-align: center; line-height: 1.2; }
+    .nav-actions #btn-ai-consultas { grid-column: 1 / -1; font-size: 0.95rem; padding: 12px; }
+    .nav-actions #theme-toggle { order: 10; }
+    .nav-actions .material-symbols-outlined, .search-icon { width: 1em; overflow: hidden; flex-shrink: 0; }
+
+    /* Contenido */
+    .container { padding: 0.9rem; gap: 1rem; }
+    .dashboard-title h2 { font-size: 1.35rem; }
+    .dashboard-title p { font-size: 0.85rem; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); gap: 0.7rem; }
+    .metric-card { padding: 0.9rem 1rem; }
+    .metric-title { font-size: 0.7rem; }
+    .metric-value { font-size: 1.7rem; }
+    .chart-container { min-height: 280px; padding: 1rem; }
+    .chart-container h3 { font-size: 1rem; }
+    .canvas-wrapper { min-height: 230px; }
+    .search-box input { font-size: 16px; }
+    .table-header-row { padding: 1rem !important; }
+    .table-header-row h3 { font-size: 1.05rem; }
+    .filter-btn { padding: 6px 10px; font-size: 0.72rem; }
+    .tabla-scroll { max-height: none !important; }
+
+    /* Tablas como tarjetas */
+    table.tabla-cards, table.tabla-cards tbody { display: block; width: 100%; }
+    table.tabla-cards thead { display: none; }
+    table.tabla-cards tr {
+        display: block; margin: 0 0 10px; padding: 10px 12px;
+        border: 1px solid var(--border-color); border-radius: 10px;
+        background: rgba(255, 255, 255, 0.02);
+    }
+    table.tabla-cards td {
+        display: grid; grid-template-columns: 38% minmax(0, 1fr); column-gap: 12px; align-items: start; justify-items: end;
+        padding: 6px 0 !important; border: none !important; text-align: right !important;
+        white-space: normal !important; font-size: 0.9rem;
+    }
+    table.tabla-cards td::before {
+        content: attr(data-label); grid-column: 1; grid-row: 1 / span 6; justify-self: start; text-align: left;
+        font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+        color: var(--text-muted); padding-top: 2px;
+    }
+    table.tabla-cards td > * { grid-column: 2; max-width: 100%; }
+    table.tabla-cards td.celda-vacia { display: block; text-align: center !important; }
+    table.tabla-cards td.celda-vacia::before { content: none; }
+    table.tabla-cards tr:hover td { background: transparent; }
+
+    /* Ventanas (asesores y libretas) a pantalla completa */
+    #asesores-modal > div, #teresa-modal > div {
+        width: 100% !important; max-width: 100% !important;
+        height: 100dvh; max-height: 100dvh !important;
+        border-radius: 0 !important; padding: 1rem !important;
+    }
+    #asesores-modal h2, #teresa-modal h2 { font-size: 1.1rem !important; }
+    #asesores-modal > div > div:last-of-type { overflow-x: auto; }
+    #asesores-table th, #asesores-table td { padding: 8px 10px !important; font-size: 0.8rem; }
+    #asesores-table th:first-child, #asesores-table td:first-child {
+        position: sticky; left: 0; background: var(--panel-bg); z-index: 1;
+    }
+    #asesores-modal div[style*="overflow-y: auto"] { overflow-x: auto; }
+
+    /* Footer */
+    footer { padding: 16px !important; font-size: 0.8rem !important; }
+    footer > div > div { flex-direction: column; gap: 6px !important; }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+    .nav-brand h1 { font-size: 1.35rem !important; }
+    .nav-brand img { height: 48px !important; }
+}
