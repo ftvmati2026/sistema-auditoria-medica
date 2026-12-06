@@ -7,7 +7,7 @@
   <title>Sistema de Gestión Gravity</title>
 
   <!-- Estilos -->
-  <link rel="stylesheet" href="style.css?v=3.1">
+  <link rel="stylesheet" href="style.css?v=3.2">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@
   <!-- Navegación -->
   <nav style="flex-direction: column; padding: 20px 2rem; gap: 20px;">
     <!-- LOGO Y TITULAR -->
-    <div
+    <div class="nav-brand"
       style="display: flex; align-items: center; justify-content: center; width: 100%; border-bottom: 1px solid var(--border-color); padding-bottom: 20px; gap: 25px;">
       <img src="avera.jpg" alt="Avera" style="height: 60px; object-fit: contain; border-radius: 8px;">
 
@@ -85,7 +85,7 @@
         <!-- Se generarán dinámicamente desde JS (Todos los meses del año) -->
       </div>
       <!-- Container de Acciones -->
-      <div style="display: flex; gap: 10px;">
+      <div class="nav-actions" style="display: flex; gap: 10px; flex-wrap: wrap;">
         <button id="theme-toggle" class="action-btn" title="Cambiar tema visual"
           style="display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--border-color); color: var(--text-main); padding: 8px;">
           <span class="material-symbols-outlined" id="theme-icon">light_mode</span>
@@ -192,8 +192,8 @@
           <button class="filter-btn" data-filter="PENDIENTE">PENDIENTE</button>
         </div>
       </div>
-      <div style="overflow-x: auto; max-height: 500px; display: block;">
-        <table>
+      <div class="tabla-scroll" style="overflow-x: auto; max-height: 500px; display: block;">
+        <table id="tabla-principal">
           <thead>
             <tr>
               <th>Fecha</th>
@@ -580,7 +580,7 @@
     <h3 style="margin-top: 15px;">Sincronizando con Google Sheets...</h3>
   </div>
 
-  <script src="app.js?v=3.1"></script>
+  <script src="app.js?v=3.2"></script>
 </body>
 
 </html>
